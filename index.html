@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Gorillix</title>
+<meta name="theme-color" content="#163a2b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="claude:search" content="A VR tag game with arm-swinging locomotion, in the style of Gorilla Tag movement. Push off the ground and climb walls with your hands to catch ten runners in a jungle arena. Also playable on a computer with keyboard and mouse.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -1324,6 +1328,18 @@ async function startVR(){
   }
 }
 btn.disabled=false;btn.textContent='Enter VR';btn.onclick=startVR;
+// Meta immersive PWA: opening the app icon counts as user activation.
+// Keep the normal website's manual Enter VR button unchanged.
+if (window.getDigitalGoodsService !== undefined) {
+  const launchImmersive = async () => {
+    if (!navigator.xr?.isSessionSupported) return;
+    try {
+      if (await navigator.xr.isSessionSupported('immersive-vr')) await startVR();
+    } catch (e) { $('status').textContent = 'Could not launch VR: ' + e.message; }
+  };
+  if (document.readyState === 'complete') launchImmersive();
+  else window.addEventListener('load', launchImmersive, { once: true });
+}
 if(framed){
   const link=document.createElement('a');link.href=location.href;link.target='_blank';
   link.textContent='Open in its own tab';link.style.display='block';$('status').after(link);
